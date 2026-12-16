@@ -31,6 +31,7 @@ Santa's sleigh crosses the full moon above a snowy village, under the northern l
 | **P** | Pause |
 | **Esc** | Menu |
 | **M** / **N** | Sound / music on or off |
+| **T** | Next song |
 
 On a phone or tablet, tap the left or right half of the screen to flip, and use the Launch button.
 
@@ -47,8 +48,9 @@ You get three balls per game. Your best score is kept in your browser.
 ### Graphics and sound
 
 - Painted 4K playfield artwork with a lacquered finish, 3D models, a chrome ball that reflects the table, glowing lamps, falling snow and twinkling fairy lights.
-- Sound effects made for the game: flippers, bumpers, handbells, sleigh bells and the knocker. The music is *Jingle Bells* and *Deck the Halls*, both public domain.
-- The game is made for a computer with a graphics card. It is about 26 MB. Choose a quality level (Ultra, High, Medium or Low) in the menu. If your computer can't keep up, the game lowers the resolution a little by itself.
+- Sound effects made for the game: flippers, bumpers, handbells, sleigh bells and the knocker.
+- 11 carols in six styles (music box, brass band, strings and harp, sleigh bells, swing piano), played in shuffled order. Each song plays once, and the title shows on the display. Press **T** for the next song. The carols are all public domain: *Jingle Bells*, *Deck the Halls*, *We Wish You a Merry Christmas*, *Good King Wenceslas*, *Joy to the World*, *Hark! the Herald Angels Sing*, *Angels We Have Heard on High*, *Silent Night*, *O Tannenbaum* and *Auld Lang Syne*.
+- The game is made for a computer with a graphics card. It is about 49 MB, so the first load takes a little while. Choose a quality level (Ultra, High, Medium or Low) in the menu. If your computer can't keep up, the game lowers the resolution a little by itself.
 
 ---
 
