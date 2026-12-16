@@ -2,7 +2,7 @@
 
 A Christmas pinball table in 3D that runs in your web browser. Ring the bells, unwrap the bonuses and give Santa a little surprise.
 
-## ▶ [Play it here](https://sparks72.github.io/Northpole-Pinbal/)
+## ▶ [Play it here](https://sparks72.github.io/Northpole-Pinball/)
 
 ![North Pole Pinball](screenshot.jpg)
 
