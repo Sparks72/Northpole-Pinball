@@ -6,7 +6,7 @@
 </style></head><body>
 <main class="app"><aside class="intro"><div class="pill">THE CHRISTMAS EDITION</div><div class="eyebrow">A little festive mischief</div><h1 class="brand">North<br><em>Pole</em><br>Pinball</h1><p class="sub">Ring the bells. Unwrap the bonuses.<br>Give Santa a little surprise.</p><div class="rules"><p><strong>01 &nbsp; Collect the gifts</strong><br>Hit all four presents to light Santa.</p><p><strong>02 &nbsp; Surprise Santa</strong><br>Reindeer rear up with every hit.<br>A lit Santa starts a 5,000-point jackpot.</p><p><strong>03 &nbsp; Let it snow!</strong><br>The jackpot releases three balls and<br>20 seconds of double scoring.</p></div><div class="keyrow"><kbd>SPACE</kbd>Both flippers</div><div class="keyrow"><kbd>ENTER</kbd>Launch ball</div><div class="keyrow"><kbd>P / M</kbd>Pause / sound</div><div class="keyrow"><kbd>R</kbd>New game</div></aside>
 <div class="stage" id="stage" tabindex="0" aria-label="Christmas pinball table. Space controls both flippers. Enter launches the ball."><div id="overlay" class="overlay"><section><div class="eyebrow">Welcome to the workshop</div><h2>One more Christmas?</h2><p><b>Enter</b> to launch<br><b>Space</b> for both flippers</p><p>Three balls. Every miss counts.<br>A three-ball Christmas surprise.</p><button id="start" class="primary">Let’s play</button></section></div><div class="event" id="event" aria-live="polite"></div></div>
-<aside class="dashboard"><div class="panel"><div><div class="label">SCORE</div><div id="score" class="score">000000</div></div><div class="bestwrap"><span class="label">PERSONAL BEST</span><div class="best" id="best">000000</div></div><div class="stats"><div><span class="label">BALL</span><span id="ballNo">1 / 3</span></div><div><span class="label">BONUS</span><span id="mult">×1</span></div></div></div><div class="mission"><div class="label">SANTA’S SUPER BONUS</div><div class="giftlights"><span></span><span></span><span></span><span></span></div><b id="mission">Collect all four presents</b><small id="missionHint">Then hit Santa for 5,000 points,<br>three balls and a snowstorm.</small><div class="timer" id="timer"></div></div><div id="status" class="status" role="status">Ready when you are, Paul.</div><button id="launch" class="primary">Launch ball · Enter</button><div class="buttons"><button id="pause">Pause</button><button id="sound" aria-pressed="true">Sound on</button></div><div class="buttons"><button id="restart">New game</button><button id="help">How to play</button></div><div class="foot">Bells, sleigh rattles and flipper clicks.<br>Single file · works offline · Three.js · v1.4</div></aside><div class="touch"><button id="touchLaunch">Launch</button><button id="touchFlip">HOLD · FLIPPERS</button><button id="touchPause">Pause</button></div></main>
+<aside class="dashboard"><div class="panel"><div><div class="label">SCORE</div><div id="score" class="score">000000</div></div><div class="bestwrap"><span class="label">PERSONAL BEST</span><div class="best" id="best">000000</div></div><div class="stats"><div><span class="label">BALL</span><span id="ballNo">1 / 3</span></div><div><span class="label">BONUS</span><span id="mult">×1</span></div></div></div><div class="mission"><div class="label">SANTA’S SUPER BONUS</div><div class="giftlights"><span></span><span></span><span></span><span></span></div><b id="mission">Collect all four presents</b><small id="missionHint">Then hit Santa for 5,000 points,<br>three balls and a snowstorm.</small><div class="timer" id="timer"></div></div><div id="status" class="status" role="status">Ready when you are, Paul.</div><button id="launch" class="primary">Launch ball · Enter</button><div class="buttons"><button id="pause">Pause</button><button id="sound" aria-pressed="true">Sound on</button></div><div class="buttons"><button id="restart">New game</button><button id="help">How to play</button></div><div class="foot">Festive lights · Stereo ball effects<br>Single file · works offline · Three.js · v1.7</div></aside><div class="touch"><button id="touchLaunch">Launch</button><button id="touchFlip">HOLD · FLIPPERS</button><button id="touchPause">Pause</button></div></main>
 <!-- Embedded Three.js r160.1, MIT licence; full licence included at the end of this file. -->
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -29,31 +29,193 @@ const bumpers=[{x:202,y:375,r:32,last:-20},{x:390,y:375,r:32,last:-20},{x:296,y:
 const presents=[{x:96,y:403,r:20,last:-20},{x:481,y:403,r:20,last:-20},{x:113,y:535,r:20,last:-20},{x:466,y:535,r:20,last:-20}];
 const pegs=[{x:173,y:144,r:7},{x:252,y:125,r:7},{x:332,y:125,r:7},{x:411,y:144,r:7}];
 const santa={x:293,y:251,r:35},spinner={x:294,y:588,r:11,last:-20};
-function initAudio(){if(!audio){let A=window.AudioContext||window.webkitAudioContext;if(A){audio=new A();audio.master=audio.createGain();audio.master.gain.value=.65;audio.master.connect(audio.destination)}}if(audio&&audio.state==='suspended')audio.resume().catch(()=>{})}
+
+const lamps=[],waves=[];
+function flash(b,speed){
+ if(speed<45||clock-(b.flashTime??-10)<.25)return;
+ b.flashTime=clock;waves.push({x:b.x,y:b.y,t:clock,h:clock*.43});
+ if(waves.length>4)waves.shift();
+}
+/* Toned down (v1.6): no lamps along the walls or on the flippers. */
+for(const o of [...bumpers,...presents,santa]){
+ const n=o.r>25?12:6;
+ for(let i=0;i<n;i++){let t=i*2*Math.PI/n;lamps.push({x:o.x+(o.r+3)*Math.cos(t),y:o.y+(o.r+3)*Math.sin(t),z:.52})}
+}
+for(let x of [18,582])for(let y=28;y<990;y+=34)lamps.push({x,y,z:.54});
+const XMAS=[0,.11,.36];function xmas(h){return XMAS[Math.floor(((h%1+1)%1)*3)%3]}
+function lights(draw){
+ while(waves.length&&clock-waves[0].t>1.6)waves.shift();
+ for(let i=0;i<lamps.length;i++){
+  const l=lamps[i];
+  if(l.side){let angle=.4-.85*flipper;l.x=(l.side<0?178:400)-l.side*l.r*Math.cos(angle);l.y=855+l.r*Math.sin(angle)}
+  let power=(clock<frenzyUntil?.32:.1)*Math.pow(.5+.5*Math.cos(l.y*.012+clock*1.6+l.x*.004),4),h=l.y/780+l.x/1370+clock*.075;
+  for(let w of waves){
+   const d=Math.hypot(l.x-w.x,l.y-w.y),age=clock-w.t;
+   const travel=age-d/1080;
+   const pulse=.5*Math.max(0,Math.min(1,1-(travel-.08)/.53,travel/.08+.22))*(1-.00034*d);
+   if(pulse>power){power=pulse;h=w.h+d/405+l.x/970-age*.24}
+  }
+  draw(i,l,xmas(h),power);
+ }
+}
+let ledGeo,ledColour,ledDots,deck,deckMap;
+const palette=[],floods=[];
+const angles=[-1,1];
+const inserts=[];
+for(const side of angles)for(let k=0;k<4;k++)inserts.push([290+side*(64+19*k),598-k*39,side]);
+for(let k=0;k<3;k++)inserts.push([290,808-k*25,0]);
+function pigment(h,light=50){return 'hsl('+Math.floor(h*360)+' 70% '+light+'%)'}
+function halo(q,x,y,r,h,level){
+ const wash=q.createRadialGradient(x,y,0,x,y,r);
+ wash.addColorStop(0,pigment(h,56));wash.addColorStop(.4,pigment(h,30));wash.addColorStop(1,'transparent');
+ q.globalAlpha=level;q.fillStyle=wash;q.fillRect(x-r,y-r,r*2,r*2);
+}
+function prepareLamps(){
+ if(palette.length)return;
+ for(let i=0;i<60;i++){
+  const c=document.createElement('canvas');c.width=c.height=72;
+  const q=c.getContext('2d'),g=q.createRadialGradient(36,36,0,36,36,36);
+  for(const [u,col] of [[0,'#fff'],[.065,'#fff'],[.14,pigment(i/60,72)],[.21,pigment(i/60,52)],[.235,pigment(i/60,40)],[.24,pigment(i/60,23)],[.51,pigment(i/60,7)],[1,'#000']])g.addColorStop(u,col);
+  q.fillStyle=g;q.fillRect(0,0,72,72);palette.push(c);
+ }
+}
+function deckShow(q){
+ q.save();q.globalCompositeOperation='lighter';
+ const bonus=clock<frenzyUntil;
+ for(const w of waves.slice(-3)){
+  const age=clock-w.t;
+  if(age<.75)halo(q,w.x,w.y,90+age*120,xmas(w.h),.13*(1-age/.75));
+ }
+ for(let i=0;i<inserts.length;i++){
+  const [x,y,side]=inserts[i],h=xmas(clock*.06+i/11);
+  let k=.1+.4*Math.pow(.5+.5*Math.cos(clock*(bonus?5:2.5)-i*1.55),3);
+  for(let w of waves)k=Math.max(k,1-Math.abs(clock-w.t-Math.hypot(w.x-x,w.y-y)/940)*3);
+  halo(q,x,y,34,h,.08*k);
+  q.save();q.translate(x,y);q.rotate(side*.36);q.globalAlpha=.1+.32*k;q.fillStyle=pigment(h,55);
+  q.beginPath();q.moveTo(0,-10);q.lineTo(15,7);q.lineTo(0,1);q.lineTo(-15,7);q.closePath();q.fill();q.restore();
+ }
+ q.restore();
+}
+function buildLights(){
+ ledGeo=new T.BufferGeometry();
+ for(let key of ['position','rgb'])ledGeo.setAttribute(key,new T.BufferAttribute(new Float32Array(lamps.length*3),3));
+ ledGeo.setAttribute('power',new T.BufferAttribute(new Float32Array(lamps.length),1));
+ ledColour=new T.Color();
+ const mat=new T.ShaderMaterial({
+  uniforms:{scalePx:{value:1}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,
+  vertexShader:`attribute vec3 rgb;attribute float power;uniform float scalePx;varying vec3 tint;varying float p;
+  void main(){tint=rgb;p=power;vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;
+  gl_PointSize=scalePx*projectionMatrix[1][1]*(.5+.28*power)/(-v.z);}`,
+  fragmentShader:`varying vec3 tint;varying float p;
+  void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.) discard;
+   float glass=1.-smoothstep(.185,.24,r);
+   float centre=1.-smoothstep(.045,.15,r);
+   vec3 col=tint*(glass*.82+.51*exp(-4.8*r)+.14*(1.-r))+vec3(.61*centre);
+   gl_FragColor=vec4(col*(.2+.42*p),1.);}`
+ });
+ ledDots=new T.Points(ledGeo,mat);ledDots.frustumCulled=false;ledDots.renderOrder=3;scene.add(ledDots);
+ deck=document.createElement('canvas');deck.width=600;deck.height=1000;
+ deckMap=new T.CanvasTexture(deck);deckMap.colorSpace=T.SRGBColorSpace;deckMap.generateMipmaps=false;deckMap.minFilter=T.LinearFilter;
+ const plane=new T.Mesh(new T.PlaneGeometry(12,20),new T.MeshBasicMaterial({map:deckMap,transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending}));
+ plane.rotation.x=-Math.PI/2;plane.position.y=.055;scene.add(plane);
+ for(let i=0;i<3;i++){let f=new T.PointLight(0xffffff,0,5,1.6);scene.add(f);floods.push(f)}
+}
+function glow3D(){
+ const {position,rgb,power}=ledGeo.attributes;
+ lights((i,l,h,k)=>{
+  position.setXYZ(i,W(l.x),l.z,Z(l.y));
+  ledColour.setHSL(h,.75,.5);rgb.setXYZ(i,ledColour.r,ledColour.g,ledColour.b);power.setX(i,k);
+ });
+ position.needsUpdate=rgb.needsUpdate=power.needsUpdate=true;
+ ledDots.material.uniforms.scalePx.value=renderer.domElement.height*.5;
+ const q=deck.getContext('2d');q.clearRect(0,0,600,1000);deckShow(q);deckMap.needsUpdate=true;
+ floods.forEach((f,i)=>{
+  const w=waves[waves.length-1-i];if(!w){f.intensity=0;return}
+  let age=clock-w.t;f.position.set(W(w.x),1.45,Z(w.y));f.color.setHSL(xmas(w.h),.5,.55);
+  f.intensity=1.4*Math.max(0,1-age/.63)**2;
+ });
+}
+function glowFlat(q){
+ prepareLamps();q.save();q.globalCompositeOperation='lighter';
+ lights((i,l,h,k)=>{
+  if(l.z===.52 && l.y<250 && Math.abs(l.x-293)<28)return;
+  const size=l.z===.52?18+10*k:20+12*k;q.globalAlpha=.18+.3*k;
+  q.drawImage(palette[Math.floor(h*60)%60],l.x-size/2,l.y-size/2,size,size);
+ });
+ q.restore();
+}
+let rollGain,rollFilter,panBus,holdoff={};
+function initAudio(){
+ if(!audio){
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  audio=new A();audio.master=audio.createGain();audio.master.gain.value=.76;
+  const limiter=audio.createDynamicsCompressor();limiter.threshold.value=-14;limiter.ratio.value=5;limiter.attack.value=.003;
+  audio.master.connect(limiter).connect(audio.destination);
+  let buf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(.72+.28*Math.sin(i*.004));
+  const rumble=audio.createBufferSource();rumble.buffer=buf;rumble.loop=true;
+  rollFilter=audio.createBiquadFilter();rollFilter.type='lowpass';rollFilter.Q.value=3;
+  rollGain=audio.createGain();rollGain.gain.value=0;
+  panBus=audio.createStereoPanner?audio.createStereoPanner():audio.createGain();
+  rumble.connect(rollFilter).connect(rollGain).connect(panBus).connect(audio.master);rumble.start();
+ }
+ if(audio.state==='suspended')audio.resume().catch(()=>{});
+}
+function rolling(){
+ if(!rollGain)return;
+ let v=0,x=290;
+ if(!paused&&playing&&!muted)for(const b of balls){const s=Math.hypot(b.vx,b.vy);if(s>v){v=s;x=b.x}}
+ const t=audio.currentTime;
+ rollGain.gain.setTargetAtTime(Math.min(.105,v*.00014),t,.055);
+ rollFilter.frequency.setTargetAtTime(115+v*.49,t,.045);
+ if(panBus.pan)panBus.pan.setTargetAtTime((x-290)/400,t,.07);
+}
+function fx(key,i=0){
+ if(!audio||muted||clock<(holdoff[key]??-1))return;
+ holdoff[key]=clock+.075;
+ const notes=(seq,delay=.08)=>seq.forEach((f,j)=>tone(f,.29,'sine',.105,undefined,j*delay));
+ switch(key){
+  case 'sling':noise(.06,.22);tone(296,.13,'triangle',.23,63);tone(920,.07,'sine',.055,280);break;
+  case 'peg':bell(1175+i*98);break;
+  case 'hoof':tone(188,.075,'triangle',.19,86);tone(220,.11,'triangle',.16,90,.085);bell(1860,.1);break;
+  case 'steel':tone(2550,.21,'sine',.085);tone(3535,.15,'sine',.048);noise(.016,.09);break;
+  case 'return':tone(175,.052,'triangle',.12,78);noise(.023,.1);break;
+  case 'bat':tone(220,.09,'triangle',.19,70);noise(.024,.18);break;
+  case 'spin':for(let j=0;j<5;j++)tone(2200-115*j,.045,'triangle',.052,800,.033*j*j);break;
+  case 'lit':notes([784,988,1175,1568],.105);break;
+  case 'lane':notes([523,659,784,1047,1319],.075);break;
+  case 'over':notes([523,392,330,294,262],.18);tone(131,1.1,'triangle',.13,undefined,.72);break;
+  case 'lost':tone(145,.26,'triangle',.15,44);noise(.095,.12);break;
+  case 'spring':for(let j=0;j<6;j++)tone(430+j*86,.06,'triangle',.065,290,j*.026);break;
+ }
+}
 function tone(f,d=.25,type='sine',v=.12,end,delay=0){if(!audio||muted)return;let t=audio.currentTime+delay,o=audio.createOscillator(),a=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(end)o.frequency.exponentialRampToValueAtTime(end,t+d);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(v,t+.004);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(audio.master);o.start(t);o.stop(t+d+.02);o.onended=()=>{o.disconnect();a.disconnect()}}
 function noise(d=.05,v=.12){if(!audio||muted)return;let b=audio.createBuffer(1,Math.ceil(audio.sampleRate*d),audio.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,2);let s=audio.createBufferSource(),gain=audio.createGain();s.buffer=b;gain.gain.value=v;s.connect(gain).connect(audio.master);s.start();s.onended=()=>{s.disconnect();gain.disconnect()}}
 function bell(f=880,delay=0){tone(f,.55,'sine',.13,undefined,delay);tone(f*2.76,.18,'sine',.035,undefined,delay);tone(f*4.08,.12,'sine',.018,undefined,delay)}
-function sound(type,i=0){if(type==='flip'){noise(.035,.2);tone(120,.065,'triangle',.17,55)}else if(type==='launch'){noise(.24,.18);tone(110,.35,'triangle',.16,650)}else if(type==='bumper'){bell([659,784,988][i]);noise(.025,.1)}else if(type==='gift'){bell(1175);bell(1568,.12)}else if(type==='santa'){[0,.21,.42].forEach(t=>{tone(125,.17,'triangle',.15,85,t);tone(250,.14,'sine',.06,180,t)});bell(659,.55)}else if(type==='jackpot'){[659,659,659,659,659,659,659,784,523,587,659].forEach((f,i)=>bell(f,i*.13))}else if(type==='drain'){[392,330,262].forEach((f,i)=>tone(f,.25,'triangle',.12,undefined,i*.13))}else if(type==='rail'&&clock-lastRail>.07){tone(2100,.035,'sine',.025);lastRail=clock}else if(type==='spinner')bell(1400);}
+function sound(type,i=0){if(type==='flip'){noise(.035,.2);tone(120,.065,'triangle',.17,55)}else if(type==='launch'){noise(.24,.18);tone(110,.35,'triangle',.16,650)}else if(type==='bumper'){bell([659,784,988][i]);noise(.025,.1)}else if(type==='gift'){let f=[784,880,988,1175][i];bell(f);bell(f*1.5,.12)}else if(type==='santa'){[0,.21,.42].forEach(t=>{tone(125,.17,'triangle',.15,85,t);tone(250,.14,'sine',.06,180,t)});bell(659,.55)}else if(type==='jackpot'){[659,659,659,659,659,659,659,784,523,587,659].forEach((f,i)=>bell(f,i*.13))}else if(type==='drain'){[392,330,262].forEach((f,i)=>tone(f,.25,'triangle',.12,undefined,i*.13))}else if(type==='rail'&&clock-lastRail>.07){tone(1210+i*.6,.094,'sine',Math.min(.085,.028+i*.00009));tone(340,.066,'triangle',.08,155);lastRail=clock}else if(type==='spinner')bell(1400);}
 function message(t){$('status').textContent=t}
 function announce(t){$('event').textContent=t;$('event').classList.add('show');eventUntil=clock+2.6;message(t)}
 function ui(){ $('score').textContent=String(score).padStart(6,'0');$('best').textContent=String(best).padStart(6,'0');$('ballNo').textContent=ballNo+' / 3';$('mult').textContent='×'+(clock<frenzyUntil?mult*2:mult);document.querySelectorAll('.giftlights span').forEach((el,i)=>el.classList.toggle('lit',gifts[i]));$('mission').textContent=gifts.every(Boolean)?'SANTA IS LIT — HIT HIM!':'Collect all four presents · '+gifts.filter(Boolean).length+'/4';$('missionHint').textContent=clock<frenzyUntil?'Snowstorm! Every target scores double.':'Then hit Santa for 5,000 points, three balls and a snowstorm.';$('timer').textContent=clock<frenzyUntil?'❄ '+Math.ceil(frenzyUntil-clock)+'s · '+balls.length+' BALL'+(balls.length===1?'':'S'):''}
 function burst(x,y,color=0xffd57a,n=14){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2;particles.push({x,y,h:15,vx:Math.cos(a)*90,vy:Math.sin(a)*90,vh:80+Math.random()*90,life:.8,color})}if(particles.length>220)particles.splice(0,particles.length-220)}
 function add(n,x,y,color){score+=n*mult*(clock<frenzyUntil?2:1);if(score>best){best=score;try{localStorage.setItem('northPolePinballBest',best)}catch(e){}}burst(x,y,color);ui()}
 function newBall(x=554,y=900,vx=0,vy=-1320,launching=true){return {id:nextId++,x,y,vx,vy,r:10,launching,dead:false,slingAt:[-Infinity,-Infinity],watchX:x,watchY:y,watchSince:clock,releases:0,releaseX:x,releaseY:y}}
-function launch(){initAudio();if(paused)return;if(over)reset();if(playing)return;eventUntil=0;$('event').classList.remove('show');balls=[newBall()];playing=true;saveUntil=0;$('overlay').classList.add('hidden');message('Three balls per game. Every miss counts.');sound('launch');ui()}
-function reset(){score=0;ballNo=1;mult=1;gifts.fill(false);lanes.fill(false);playing=false;over=false;paused=false;held=false;flipper=0;balls=[];particles=[];saveUntil=frenzyUntil=celebrateUntil=0;spinnerSpeed=0;lastSanta=-20;bumpers.forEach(b=>b.last=-20);presents.forEach(b=>b.last=-20);$('pause').textContent=$('touchPause').textContent='Pause';$('overlay').innerHTML='<section><div class="eyebrow">North Pole Pinball</div><h2>Ready for Christmas?</h2><p>Enter to launch · Space for both flippers</p><button class="primary" onclick="launch()">Launch ball</button></section>';$('overlay').classList.remove('hidden');$('event').classList.remove('show');message('New game ready · press Enter.');ui()}
-function pause(){initAudio();if(over)return;paused=!paused;held=false;$('pause').textContent=$('touchPause').textContent=paused?'Resume':'Pause';if(paused){$('overlay').innerHTML='<section><h2>A little festive pause</h2><p>Press P to resume.</p><button class="primary" onclick="pause()">Resume</button></section>';$('overlay').classList.remove('hidden')}else{$('overlay').classList.add('hidden')}}
+function launch(){initAudio();if(paused)return;if(over)reset();if(playing)return;eventUntil=0;$('event').classList.remove('show');balls=[newBall()];playing=true;saveUntil=0;$('overlay').classList.add('hidden');message('Three balls per game. Every miss counts.');fx('spring');sound('launch');ui()}
+function reset(){waves.length=0;score=0;ballNo=1;mult=1;gifts.fill(false);lanes.fill(false);playing=false;over=false;paused=false;held=false;flipper=0;balls=[];particles=[];saveUntil=frenzyUntil=celebrateUntil=0;spinnerSpeed=0;lastSanta=-20;bumpers.forEach(b=>b.last=-20);presents.forEach(b=>b.last=-20);$('pause').textContent=$('touchPause').textContent='Pause';$('overlay').innerHTML='<section><div class="eyebrow">North Pole Pinball</div><h2>Ready for Christmas?</h2><p>Enter to launch · Space for both flippers</p><button class="primary" onclick="launch()">Launch ball</button></section>';$('overlay').classList.remove('hidden');$('event').classList.remove('show');message('New game ready · press Enter.');ui()}
+function pause(){initAudio();if(over)return;paused=!paused;held=false;$('pause').textContent=$('touchPause').textContent=paused?'Resume':'Pause';if(paused){$('overlay').innerHTML='<section><h2>A little festive pause</h2><p>Press P or click to resume.</p><button class="primary" onclick="pause()">Resume</button></section>';$('overlay').classList.remove('hidden')}else{$('overlay').classList.add('hidden')}}
 function help(){if(!paused&&!over)pause();$('overlay').innerHTML='<section><h2>How to play</h2><p><b>Space:</b> both flippers<br><b>Enter:</b> launch · <b>P:</b> pause · <b>M:</b> sound</p><p>Four gifts light Santa.<br>Hit him for a <b>5,000-point jackpot</b>, three balls and 20 seconds of double scoring. Hit all three top lanes to increase your multiplier.</p><p>Snowmen: 100 · Gifts: 300<br>Santa: 500 · Bell: 150</p><button class="primary" onclick="closeHelp()">Back to the table</button></section>';$('overlay').classList.remove('hidden')}
 function closeHelp(){if(paused)pause();else $('overlay').classList.add('hidden')}
-function mute(){initAudio();muted=!muted;$('sound').textContent=muted?'Sound off':'Sound on';$('sound').setAttribute('aria-pressed',String(!muted))}
-function flip(d){initAudio();if(d&&!held&&!paused)sound('flip');held=d}
-function segment(b,x1,y1,x2,y2,r=6,restitution=.68,surface={x:0,y:0}){let dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((b.x-x1)*dx+(b.y-y1)*dy)/(dx*dx+dy*dy))),px=x1+t*dx,py=y1+t*dy,nx=b.x-px,ny=b.y-py,d=Math.hypot(nx,ny),limit=b.r+r;if(d>=limit)return false;if(d<.001){nx=0;ny=-1}else{nx/=d;ny/=d}b.x=px+nx*limit;b.y=py+ny*limit;let v=(b.vx-surface.x*t)*nx+(b.vy-surface.y*t)*ny;if(v>=0)return false;b.vx-=(1+restitution)*v*nx;b.vy-=(1+restitution)*v*ny;return {nx,ny,impact:-v}}
-function circleHit(b,o,kick=0){let dx=b.x-o.x,dy=b.y-o.y,d=Math.hypot(dx,dy),limit=b.r+o.r;if(d>=limit)return false;let nx=d>.001?dx/d:0,ny=d>.001?dy/d:1;b.x=o.x+nx*(limit+.25);b.y=o.y+ny*(limit+.25);let v=b.vx*nx+b.vy*ny;if(v>=0)return false;b.vx-=1.85*v*nx;b.vy-=1.85*v*ny;b.vx+=nx*kick;b.vy+=ny*kick;return true}
+function mute(){initAudio();muted=!muted;if(audio)audio.master.gain.setTargetAtTime(muted?0:.76,audio.currentTime,.008);$('sound').textContent=muted?'Sound off':'Sound on';$('sound').setAttribute('aria-pressed',String(!muted))}
+function flip(d){initAudio();if(!d&&held&&!paused)fx('return');if(d&&!held&&!paused)sound('flip');held=d}
+function segment(b,x1,y1,x2,y2,r=6,restitution=.68,surface={x:0,y:0}){let dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((b.x-x1)*dx+(b.y-y1)*dy)/(dx*dx+dy*dy))),px=x1+t*dx,py=y1+t*dy,nx=b.x-px,ny=b.y-py,d=Math.hypot(nx,ny),limit=b.r+r;if(d>=limit)return false;if(d<.001){nx=0;ny=-1}else{nx/=d;ny/=d}b.x=px+nx*limit;b.y=py+ny*limit;let v=(b.vx-surface.x*t)*nx+(b.vy-surface.y*t)*ny;if(v>=0)return false;b.vx-=(1+restitution)*v*nx;b.vy-=(1+restitution)*v*ny;flash(b,-v);return {nx,ny,impact:-v}}
+function circleHit(b,o,kick=0){let dx=b.x-o.x,dy=b.y-o.y,d=Math.hypot(dx,dy),limit=b.r+o.r;if(d>=limit)return false;let nx=d>.001?dx/d:0,ny=d>.001?dy/d:1;b.x=o.x+nx*(limit+.25);b.y=o.y+ny*(limit+.25);let v=b.vx*nx+b.vy*ny;if(v>=0)return false;b.vx-=1.85*v*nx;b.vy-=1.85*v*ny;b.vx+=nx*kick;b.vy+=ny*kick;flash(b,-v+kick);return true}
 function santaHit(){if(clock-lastSanta<.18)return;lastSanta=clock;celebrateUntil=clock+3.6;if(gifts.every(Boolean)){// Award the jackpot before starting double scoring.
 add(5000,santa.x,santa.y,0xffe6a3);gifts.fill(false);frenzyUntil=clock+20;while(balls.filter(b=>!b.dead).length<3){let i=balls.length;balls.push(newBall(i%2?175:415,190,i%2?150:-150,230,false))}announce('SUPER BONUS! 5,000 · THREE BALLS');sound('jackpot');burst(293,251,0xffffff,55)}else{add(500,santa.x,santa.y,0xffd57a);announce('HO HO HO! REINDEER CELEBRATION');sound('santa')}ui()}
-function endBall(){playing=false;frenzyUntil=0;sound('drain');if(ballNo<3){ballNo++;announce('BALL LOST · ENTER FOR BALL '+ballNo)}else{over=true;eventUntil=0;$('event').classList.remove('show');message('Game over · '+score.toLocaleString()+' points');$('overlay').innerHTML='<section><div class="eyebrow">Merry Christmas</div><h2>GAME OVER</h2><p>'+score.toLocaleString()+' points</p><p>Enter to play again</p><button class="primary" onclick="reset();launch()">Play again</button></section>';$('overlay').classList.remove('hidden')}ui()}
+function endBall(){playing=false;frenzyUntil=0;fx('lost');if(ballNo===3)fx('over');else sound('drain');if(ballNo<3){ballNo++;announce('BALL LOST · ENTER FOR BALL '+ballNo)}else{over=true;eventUntil=0;$('event').classList.remove('show');message('Game over · '+score.toLocaleString()+' points');$('overlay').innerHTML='<section><div class="eyebrow">Merry Christmas</div><h2>GAME OVER</h2><p>'+score.toLocaleString()+' points</p><p>Enter to play again</p><button class="primary" onclick="reset();launch()">Play again</button></section>';$('overlay').classList.remove('hidden')}ui()}
 function releaseStalledBall(b){
  if(b.dead||b.launching)return;
+ if(b.x>130&&b.x<450&&b.y>560&&b.y<790){b.slingZone=(b.slingZone||0)+(clock-(b.zoneClock??clock))}else b.slingZone=0;
+ b.zoneClock=clock;
+ if(b.slingZone>4){b.slingZone=0;b.vx*=.25;b.vy=Math.max(b.vy,260)}
  if(b.releases&&Math.hypot(b.x-b.releaseX,b.y-b.releaseY)>80)b.releases=0;
  if(Math.hypot(b.x-b.watchX,b.y-b.watchY)>22){b.watchX=b.x;b.watchY=b.y;b.watchSince=clock;return}
  if(clock-b.watchSince<2.25)return;
@@ -77,20 +239,20 @@ for(let i=0;i<walls.length;i++){
  if(side>=0&&facesPlayfield&&contact.impact>35&&clock-b.slingAt[side]>.18){
   b.slingAt[side]=clock;
   // Kick away from the contact, never back towards the underside of a tip.
-  b.vx+=contact.nx*145;b.vy+=contact.ny*145;
-  add(50,b.x,b.y,0xf5bd75);
+  const out=b.vx*contact.nx+b.vy*contact.ny,boost=Math.max(0,230-out);b.vx+=contact.nx*boost;b.vy+=contact.ny*boost;
+  add(50,b.x,b.y,0xf5bd75);fx('sling');
  }
- sound('rail');
+ if(contact.impact>28)sound('rail',contact.impact);
 }
-for(let p of pegs)if(circleHit(b,p))sound('rail');
+for(let p of pegs)if(circleHit(b,p))fx('peg',pegs.indexOf(p));
 // The reindeer plinths also deflect the ball.
-for(let p of [{x:110,y:237,r:30},{x:467,y:237,r:30}])if(circleHit(b,p,50))sound('rail');
+for(let p of [{x:110,y:237,r:30},{x:467,y:237,r:30}])if(circleHit(b,p,50))fx('hoof');
 bumpers.forEach((p,i)=>{if(circleHit(b,p,120)&&clock-p.last>.08){p.last=clock;add(100,p.x,p.y,0xa9f4e0);sound('bumper',i)}});
-presents.forEach((p,i)=>{if(circleHit(b,p,110)&&clock-p.last>.18){p.last=clock;gifts[i]=true;add(300,p.x,p.y,[0xf57181,0x79dcb2,0xf7cd79,0xa8c6ff][i]);sound('gift');if(gifts.every(Boolean))announce('ALL GIFTS COLLECTED — HIT SANTA!')}});
+presents.forEach((p,i)=>{if(circleHit(b,p,110)&&clock-p.last>.18){p.last=clock;gifts[i]=true;add(300,p.x,p.y,[0xf57181,0x79dcb2,0xf7cd79,0xa8c6ff][i]);sound('gift',i);if(gifts.every(Boolean))fx('lit');if(gifts.every(Boolean))announce('ALL GIFTS COLLECTED — HIT SANTA!')}});
 if(circleHit(b,santa,190))santaHit();
-const sx=Math.cos(spinnerAngle)*30,sy=Math.sin(spinnerAngle)*30;if(segment(b,spinner.x-sx,spinner.y-sy,spinner.x+sx,spinner.y+sy,5,.9)&&clock-spinner.last>.13){spinner.last=clock;spinnerSpeed=13*(b.vx>=0?1:-1);b.vy-=80;add(150,spinner.x,spinner.y,0xffdb91);sound('spinner')}
-if(b.y>145&&b.y<178){let i=b.x>173&&b.x<252?0:b.x>252&&b.x<332?1:b.x>332&&b.x<411?2:-1;if(i>=0&&!lanes[i]){lanes[i]=true;add(250,b.x,b.y,0xffdd97);bell(1320);if(lanes.every(Boolean)){mult=Math.min(5,mult+1);lanes.fill(false);announce('CHRISTMAS LIGHTS · ×'+mult+' MULTIPLIER');ui()}}}
-for(let side of [-1,1]){let px=side===-1?178:400,a=side===-1?.4-flipper*.85:Math.PI-.4+flipper*.85,ex=px+81*Math.cos(a),ey=855+81*Math.sin(a),omega=angular*.85*(side===-1?-1:1);if(segment(b,px,855,ex,ey,13,.85,{x:-(ey-855)*omega,y:(ex-px)*omega}))sound('rail')}
+const sx=Math.cos(spinnerAngle)*30,sy=Math.sin(spinnerAngle)*30;if(segment(b,spinner.x-sx,spinner.y-sy,spinner.x+sx,spinner.y+sy,5,.9)&&clock-spinner.last>.13){spinner.last=clock;spinnerSpeed=13*(b.vx>=0?1:-1);b.vy-=80;add(150,spinner.x,spinner.y,0xffdb91);sound('spinner');fx('spin')}
+if(b.y>145&&b.y<178){let i=b.x>173&&b.x<252?0:b.x>252&&b.x<332?1:b.x>332&&b.x<411?2:-1;if(i>=0&&!lanes[i]){lanes[i]=true;add(250,b.x,b.y,0xffdd97);bell(1320);if(lanes.every(Boolean)){mult=Math.min(5,mult+1);lanes.fill(false);fx('lane');announce('CHRISTMAS LIGHTS · ×'+mult+' MULTIPLIER');ui()}}}
+for(let side of [-1,1]){let px=side===-1?178:400,a=side===-1?.4-flipper*.85:Math.PI-.4+flipper*.85,ex=px+81*Math.cos(a),ey=855+81*Math.sin(a),omega=angular*.85*(side===-1?-1:1);if(segment(b,px,855,ex,ey,13,.85,{x:-(ey-855)*omega,y:(ex-px)*omega}))fx('bat')}
 // Feed the ball over the hinge instead of letting it lodge beside the pivot.
 if(b.y>810&&b.y<851&&Math.abs(b.vx)<155&&b.vy>=0&&b.vy<330){
  if(b.x>145&&b.x<189){b.vx=165;b.vy=-110}
@@ -99,10 +261,10 @@ if(b.y>810&&b.y<851&&Math.abs(b.vx)<155&&b.vy>=0&&b.vy<330){
 let speed=Math.hypot(b.vx,b.vy);if(speed>1250){b.vx*=1250/speed;b.vy*=1250/speed}if(b.x<25){b.x=25;b.vx=Math.abs(b.vx)}if(b.x>527){b.x=527;b.vx=-Math.abs(b.vx)}if(b.y<28){b.y=28;b.vy=Math.abs(b.vy)}if(b.y>998)b.dead=true;
 }
 // Equal-mass collisions between multiballs.
-for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){let a=balls[i],b=balls[j];if(a.launching||b.launching||a.dead||b.dead)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>0&&d<20){let nx=dx/d,ny=dy/d,overlap=(20-d)/2;a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;let v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){a.vx+=v*nx;a.vy+=v*ny;b.vx-=v*nx;b.vy-=v*ny}}}
+for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){let a=balls[i],b=balls[j];if(a.launching||b.launching||a.dead||b.dead)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>0&&d<20){let nx=dx/d,ny=dy/d,overlap=(20-d)/2;a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;let v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){if(v< -45)fx('steel');flash(a,-v);a.vx+=v*nx;a.vy+=v*ny;b.vx-=v*nx;b.vy-=v*ny}}}
 balls=balls.filter(b=>!b.dead);for(const b of balls)releaseStalledBall(b);if(!balls.length)endBall();if(clock>saveUntil&&clock<saveUntil+dt*1.5)message('Aim for presents and Santa · keep flipping!');
 }
-function installControls(){window.addEventListener('keydown',e=>{if(['Space','Enter','KeyP','KeyM','KeyR'].includes(e.code)){e.preventDefault();if(e.repeat)return;if(e.code==='Space')flip(true);if(e.code==='Enter')launch();if(e.code==='KeyP')pause();if(e.code==='KeyM')mute();if(e.code==='KeyR'){initAudio();reset()}}});window.addEventListener('keyup',e=>{if(e.code==='Space'){e.preventDefault();flip(false)}});window.addEventListener('blur',()=>{held=false;if(playing&&!paused)pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused)pause()});$('start').onclick=launch;$('launch').onclick=launch;$('pause').onclick=pause;$('sound').onclick=mute;$('restart').onclick=()=>{initAudio();reset()};$('help').onclick=help;$('touchLaunch').onclick=launch;$('touchPause').onclick=pause;for(let el of [$('touchFlip'),$('stage')]){el.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;e.preventDefault();el.setPointerCapture(e.pointerId);flip(true)});el.addEventListener('pointerup',()=>flip(false));el.addEventListener('pointercancel',()=>flip(false));el.addEventListener('lostpointercapture',()=>flip(false))}$('touchFlip').onpointerdown=e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);flip(true)}}
+function installControls(){$('overlay').parentElement.addEventListener('click',e=>{if(paused&&!over&&!e.target.closest('button')&&!/How to play/.test($('overlay').textContent))pause()});window.addEventListener('keydown',e=>{if(['Space','Enter','KeyP','KeyM','KeyR'].includes(e.code)){e.preventDefault();if(e.repeat)return;if(e.code==='Space')flip(true);if(e.code==='Enter')launch();if(e.code==='KeyP')pause();if(e.code==='KeyM')mute();if(e.code==='KeyR'){initAudio();reset()}}});window.addEventListener('keyup',e=>{if(e.code==='Space'){e.preventDefault();flip(false)}});window.addEventListener('blur',()=>{held=false;if(rollGain)rollGain.gain.setTargetAtTime(0,audio.currentTime,.01);if(playing&&!paused)pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused)pause()});$('start').onclick=launch;$('launch').onclick=launch;$('pause').onclick=pause;$('sound').onclick=mute;$('restart').onclick=()=>{initAudio();reset()};$('help').onclick=help;$('touchLaunch').onclick=launch;$('touchPause').onclick=pause;for(let el of [$('touchFlip'),$('stage')]){el.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;e.preventDefault();el.setPointerCapture(e.pointerId);flip(true)});el.addEventListener('pointerup',()=>flip(false));el.addEventListener('pointercancel',()=>flip(false));el.addEventListener('lostpointercapture',()=>flip(false))}$('touchFlip').onpointerdown=e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);flip(true)}}
 
 // Canvas fallback for browsers without WebGL. It shares all physics, rules and sounds.
 let flatCanvas,fg,flatBG;
@@ -114,9 +276,8 @@ function ft(t,x,y,size=12,color='#e8c98c'){fg.font='bold '+size+'px Arial';fg.fi
 function fm(x,y,r){let q=fg.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);q.addColorStop(0,'#fff');q.addColorStop(.24,'#d7e3dd');q.addColorStop(.53,'#344e50');q.addColorStop(.7,'#0c1820');q.addColorStop(.86,'#dfd5ad');q.addColorStop(1,'#667575');fc(x,y,r,q)}
 function fsanta(){let hit=Math.max(0,1-(clock-lastSanta)/.8);fg.save();fg.translate(santa.x,santa.y-10);fg.rotate(Math.sin(clock*20)*hit*.13);fg.shadowColor=gifts.every(Boolean)?'#ffc65c':'#000';fg.shadowBlur=gifts.every(Boolean)?25:8;fg.shadowOffsetY=6;fc(0,12,39,'#b69c67');fg.shadowBlur=0;fg.shadowOffsetY=0;fe(0,-6,25,31,'#b9223d');fe(-11,21,10,7,'#13191b');fe(11,21,10,7,'#13191b');fl(-19,3,19,3,'#151c1d',8);fg.fillStyle='#e8bb5e';fg.fillRect(-6,-2,12,10);fg.fillStyle='#31291e';fg.fillRect(-3,1,6,4);fl(-20,-17,-32,-3,'#c52b40',12);fl(20,-17,32,-35,'#c52b40',12);fc(-33,-2,7,'#f8e9d8');fc(33,-37,7,'#f8e9d8');fc(0,-37,18,'#edc3a0');fe(0,-29,18,14,'#fff8e6');for(let i=-2;i<=2;i++)fc(i*6,-21,6,'#fff8e6');fc(0,-33,5,'#e5af85');fc(-6,-40,2,'#141d20');fc(6,-40,2,'#141d20');fg.beginPath();fg.moveTo(-20,-50);fg.lineTo(15,-79);fg.lineTo(21,-49);fg.closePath();fg.fillStyle='#d32940';fg.fill();fl(-17,-50,17,-50,'#fff8e6',8);fc(15,-78,6,'#fff8e6');fg.restore();ft('SANTA • 500',293,304,11)}
 function fdeer(x,y,phase){let active=Math.max(0,celebrateUntil-clock),t=3.6-active,up=active>0?Math.min(1,t*3,active*2):0;fg.save();fg.translate(x,y);fg.shadowColor='#0009';fg.shadowBlur=5;fg.shadowOffsetY=5;fe(0,28,30,10,'#53462e');fg.shadowBlur=0;fg.shadowOffsetY=0;fl(-11,7,-13,28,'#734629',5);fl(10,7,12,28,'#734629',5);fl(-17,28,-10,28,'#161c1d',5);fl(9,28,15,28,'#161c1d',5);fg.translate(0,-up*18);fg.rotate(Math.sin(clock*7+phase)*up*.08);fe(0,2,20,25,'#90603b');fl(-13,10,-22,27-up*43,'#a07043',5);fl(13,10,22,27-up*43,'#a07043',5);fe(0,-28,13,20,'#a8794b');fe(0,-17,12,8,'#d5b17c');fc(-5,-31,2,'#111b20');fc(5,-31,2,'#111b20');fc(0,-18,4,phase?'#281b14':'#ed3d40');for(let k of [-1,1]){fl(k*8,-44,k*15,-68,'#c9b68a',3);fl(k*13,-59,k*26,-64,'#c9b68a',3);fl(k*15,-66,k*11,-76,'#c9b68a',3);fl(k*22,-62,k*25,-73,'#c9b68a',2);fe(k*15,-37,10,4,'#a8794b')}fl(-10,-8,10,-8,'#b52335',4);fc(0,-6,3,'#f4cc63');fg.restore()}
-function renderFallback(dt){const q=fg;q.clearRect(0,0,600,1000);q.drawImage(flatBG,0,0,600,1000);q.fillStyle='#0a161c';q.fillRect(536,170,42,805);q.strokeStyle='#657678';q.lineWidth=3;q.strokeRect(536,170,42,805);
+function renderFallback(dt){const q=fg;q.clearRect(0,0,600,1000);q.drawImage(flatBG,0,0,600,1000);deckShow(q);q.fillStyle='#0a161c';q.fillRect(536,170,42,805);q.strokeStyle='#657678';q.lineWidth=3;q.strokeRect(536,170,42,805);
 for(let w of walls){q.save();q.shadowBlur=8;q.shadowColor='#000';q.shadowOffsetY=5;fl(...w,'#182527',14);q.restore();fl(...w,'#81918b',11);fl(w[0]-1,w[1]-2,w[2]-1,w[3]-2,'#eadbb4',3)}
-for(let i=0;i<34;i++)for(let side of [20,580]){let color=['#f7596a','#edc376','#76c9a7'][i%3];q.save();q.shadowColor=color;q.shadowBlur=7;fc(side,25+i*28,2.4,color);q.restore()}
 [212,292,372].forEach((x,i)=>{fc(x,100,14,lanes[i]?'#e7c56e':'#425043');ft('HO',x,104,10,lanes[i]?'#392d18':'#a3af93')});pegs.forEach(p=>fm(p.x,p.y,7));
 for(let side of [0,1]){q.beginPath();slingPolygons[side].forEach((p,i)=>i?q.lineTo(p[0],p[1]):q.moveTo(p[0],p[1]));q.closePath();q.fillStyle='#972e3a';q.fill();for(let i=0;i<4;i++){let y=640+i*21,x=side?443-(y-630)*.25:133+(y-630)*.25;fl(x-4,y,x+7,y-7,'#e4d6bb',5)}ft('50',side?432:143,710,12)}
 fsanta();fdeer(110,237,0);fdeer(467,237,.45);
@@ -124,7 +285,7 @@ bumpers.forEach((b,i)=>{let hit=Math.max(0,1-(clock-b.last)/.25);q.save();q.shad
 presents.forEach((p,i)=>{q.save();q.translate(p.x,p.y);if(gifts[i]){q.shadowColor='#ffd873';q.shadowBlur=18}fc(0,0,24,gifts[i]?'#eccc7a':'#5d655b');q.shadowBlur=0;q.fillStyle=['#bd314b','#288d6c','#356c9d','#923965'][i];q.fillRect(-17,-22,34,36);q.fillStyle='#e8c176';q.fillRect(-3,-22,6,36);q.fillRect(-17,-10,34,6);q.strokeStyle='#e7c675';q.lineWidth=3;q.beginPath();q.ellipse(-6,-26,7,4,.4,0,Math.PI*2);q.ellipse(6,-26,7,4,-.4,0,Math.PI*2);q.stroke();q.restore();ft('GIFT '+(i+1),p.x,p.y+37,10)});
 q.save();q.translate(spinner.x,spinner.y);q.rotate(spinnerAngle);fl(-30,0,30,0,'#e1ba69',7);for(let x of [-27,27]){q.beginPath();q.moveTo(x-7,4);q.lineTo(x-5,-10);q.lineTo(x+5,-10);q.lineTo(x+7,4);q.fillStyle='#e1b654';q.fill();fc(x,5,2,'#282b24')}q.restore();ft('JINGLE SPINNER • 150',294,632,12);
 for(let side of [-1,1]){let px=side<0?178:400,a=side<0?.4-flipper*.85:Math.PI-.4+flipper*.85,ex=px+81*Math.cos(a),ey=855+81*Math.sin(a);q.save();q.shadowColor='#000';q.shadowBlur=8;q.shadowOffsetY=7;fl(px,855,ex,ey,'#9b2939',29);q.restore();fl(px,850,ex,ey-5,'#f5e5c4',17);fl(px,847,ex,ey-8,'#e6b45e',3);fm(px,851,9)}
-for(let b of balls){q.save();q.shadowColor='#000';q.shadowBlur=7;q.shadowOffsetY=5;fm(b.x,b.y,10);q.restore()}if(!playing&&!over)fm(554,900,10);for(let p of particles){q.globalAlpha=Math.min(1,p.life*2);fc(p.x,p.y-p.h*.25,2,'#ffe9b6')}q.globalAlpha=1;if(clock<frenzyUntil)for(let i=0;i<70;i++){let x=(i*83+Math.sin(clock+i)*15)%580+10,y=(i*117+clock*35)%1000;fc(x,y,1.3,'#effffa')}
+glowFlat(q);for(let b of balls){q.save();q.shadowColor='#000';q.shadowBlur=7;q.shadowOffsetY=5;fc(b.x,b.y,12,'#07131d');fm(b.x,b.y,10);fc(b.x-3,b.y-4,2.4,'white');q.restore()}if(!playing&&!over)fm(554,900,10);for(let p of particles){q.globalAlpha=Math.min(1,p.life*2);fc(p.x,p.y-p.h*.25,2,'#ffe9b6')}q.globalAlpha=1;if(clock<frenzyUntil)for(let i=0;i<70;i++){let x=(i*83+Math.sin(clock+i)*15)%580+10,y=(i*117+clock*35)%1000;fc(x,y,1.3,'#effffa')}
 ft('SPACE • BOTH FLIPPERS',292,937,11);ft('NORTH POLE • CHRISTMAS EDITION',290,984,10,'#acb99f');}
 
 const T=THREE,stage=$('stage');let renderer,scene,camera,ballMeshes=new Map(),snow,particleMesh,deer=[],santaGroup,santaRing,giftMeshes=[],bumperMeshes=[],laneLights=[],flipMeshes=[],bellGroup,bulbs=[],idleBall;
@@ -163,12 +324,11 @@ let spinBase=new T.Group();scene.add(spinBase);spinBase.position.set(W(spinner.x
 for(let side of [-1,1]){let root=new T.Group();root.position.set(W(side<0?178:400),.23,Z(855));scene.add(root);rod(root,[0,0,0],[1.62,0,0],.25,red);rod(root,[0,.12,0],[1.62,.12,0],.16,white);rod(root,[0,.24,0],[1.62,.24,0],.035,gold);sphere(root,0,.26,0,.13,.06,.13,chrome);flipMeshes.push(root)}
 label('SPACE • BOTH FLIPPERS',292,933,12,'#e7d0a6',3.3);label('NORTH POLE • CHRISTMAS EDITION',290,982,12,'#a9bba5',5.1);
 // Festoon lights around the cabinet.
-for(let i=0;i<35;i++)for(let side of [-1,1]){let z=-9.65+i*.565;let color=[0xf94956,0xffc15e,0x63e9c2][i%3],material=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.6,roughness:.25});let b=sphere(scene,side*5.87,.48,z,.055,.075,.055,material);b.castShadow=false;bulbs.push(b)}
 for(let x of [-5.8,5.8])for(let z of [-9.8,9.8]){cylinder(scene,x,.48,z,.07,.07,.035,chrome);box(scene,x,.5,z,.08,.008,.015,dark)}
 // Snow lives above the table; additive points remain small and unobtrusive.
 const sn=new Float32Array(210*3);for(let i=0;i<210;i++){sn[i*3]=(Math.random()-.5)*13;sn[i*3+1]=Math.random()*8+1;sn[i*3+2]=(Math.random()-.5)*22}let geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(sn,3));snow=new T.Points(geo,new T.PointsMaterial({color:0xfff8eb,size:.045,transparent:true,opacity:.38,depthWrite:false}));scene.add(snow);
 let pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(new Float32Array(220*3),3));pg.setAttribute('color',new T.BufferAttribute(new Float32Array(220*3),3));particleMesh=new T.Points(pg,new T.PointsMaterial({size:.075,vertexColors:true,transparent:true,opacity:.95,depthWrite:false}));scene.add(particleMesh);idleBall=sphere(scene,W(554),.22,Z(900),.2,.2,.2,chrome);
-resize();window.addEventListener('resize',resize);installControls();ui();}
+buildLights();resize();window.addEventListener('resize',resize);installControls();ui();}
 function resize(){let w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.fov=2*Math.atan(Math.max(10.5,6.8/camera.aspect)/35)*180/Math.PI;camera.updateProjectionMatrix()}
 function render(dt){let display=balls.filter(b=>!b.dead),ids=new Set(display.map(b=>b.id));for(let [id,m]of ballMeshes)if(!ids.has(id)){scene.remove(m);ballMeshes.delete(id)}for(let b of display){let m=ballMeshes.get(b.id);if(!m){m=sphere(scene,0,0,0,.2,.2,.2,chrome);ballMeshes.set(b.id,m)}m.position.set(W(b.x),.25,Z(b.y));m.rotation.x+=b.vy*dt/10;m.rotation.z-=b.vx*dt/10}idleBall.visible=!playing&&!over;
 flipMeshes[0].rotation.y=-(.4-flipper*.85);flipMeshes[1].rotation.y=-(Math.PI-.4+flipper*.85);bellGroup.rotation.y=-spinnerAngle;
@@ -176,8 +336,8 @@ let celebrate=Math.max(0,celebrateUntil-clock),hit=Math.max(0,1-(clock-lastSanta
 for(let d of deer){let t=3.6-celebrate,up=celebrate>0?Math.min(1,t*3,celebrate*2):0;d.pivot.rotation.x=-up*(.85+Math.sin(clock*8+d.phase)*.08);d.root.rotation.z=up*Math.sin(clock*7+d.phase)*.035}
 giftMeshes.forEach((m,i)=>{m.root.position.y=.08+Math.max(0,1-(clock-presents[i].last)/.35)*.19;m.light.material.emissive.setHex(gifts[i]?0xffb52c:0);m.light.material.emissiveIntensity=gifts[i]?1.8:0});bumperMeshes.forEach((m,i)=>{let h=Math.max(0,1-(clock-bumpers[i].last)/.25);m.root.position.y=.15+h*.13;m.glow.material.emissiveIntensity=.6+h*3});laneLights.forEach((m,i)=>{m.material.emissive.setHex(lanes[i]?0xffc354:0x352507);m.material.emissiveIntensity=lanes[i]?2:.3});bulbs.forEach((m,i)=>m.material.emissiveIntensity=.9+.65*Math.sin(clock*2+i*.45));
 let a=snow.geometry.attributes.position.array,active=clock<frenzyUntil;for(let i=0;i<210;i++){a[i*3+1]-=dt*(active?2.7:.6);a[i*3]+=Math.sin(clock+i)*dt*.12;if(a[i*3+1]<.3){a[i*3+1]=8;a[i*3]=(Math.random()-.5)*12}}snow.geometry.attributes.position.needsUpdate=true;snow.material.opacity=active?.8:.28;snow.material.size=active?.07:.035;
-let pa=particleMesh.geometry.attributes.position,ca=particleMesh.geometry.attributes.color;const color=new T.Color();particles.forEach((p,i)=>{pa.setXYZ(i,W(p.x),Math.max(.15,p.h/50),Z(p.y));color.setHex(p.color);ca.setXYZ(i,color.r,color.g,color.b)});particleMesh.geometry.setDrawRange(0,particles.length);pa.needsUpdate=ca.needsUpdate=true;renderer.render(scene,camera)}
-let fallbackMode=false,last=0,acc=0;function frame(ts){requestAnimationFrame(frame);if(!last)last=ts;let elapsed=Math.min((ts-last)/1000,.05);last=ts;if(!paused){acc+=elapsed;while(acc>=1/240){step(1/240);acc-=1/240}}if(fallbackMode)renderFallback(paused?0:elapsed);else render(paused?0:elapsed)}
+let pa=particleMesh.geometry.attributes.position,ca=particleMesh.geometry.attributes.color;const color=new T.Color();particles.forEach((p,i)=>{pa.setXYZ(i,W(p.x),Math.max(.15,p.h/50),Z(p.y));color.setHex(p.color);ca.setXYZ(i,color.r,color.g,color.b)});particleMesh.geometry.setDrawRange(0,particles.length);pa.needsUpdate=ca.needsUpdate=true;glow3D();renderer.render(scene,camera)}
+let fallbackMode=false,last=0,acc=0;function frame(ts){requestAnimationFrame(frame);if(!last)last=ts;let elapsed=Math.min((ts-last)/1000,.05);last=ts;rolling();if(!paused){acc+=elapsed;while(acc>=1/240){step(1/240);acc-=1/240}}if(fallbackMode)renderFallback(paused?0:elapsed);else render(paused?0:elapsed)}
 try{build();requestAnimationFrame(frame)}catch(error){console.warn('WebGL unavailable; using compatibility view.',error);fallbackMode=true;stage.querySelectorAll('canvas').forEach(c=>c.remove());buildFallback();requestAnimationFrame(frame)}
 
 </script>

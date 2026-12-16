@@ -1,18 +1,69 @@
-# North Pole Pinball 🎄
+# Christmas Pinball 🎄
 
-A Christmas pinball table in 3D that runs in your web browser. Ring the bells, unwrap the bonuses and give Santa a little surprise.
+Two Christmas pinball tables in 3D. They run in your web browser, with nothing to install. Each game is one single HTML file, so it also works offline once saved.
 
-## ▶ [Play it here](https://sparks72.github.io/Northpole-Pinball/)
+| | Game | Play |
+|---|---|---|
+| 🆕 | **Santa's Midnight Express**: snowmen, presents, bells and Santa's workshop, with music and high-end graphics | [▶ Play](https://sparks72.github.io/Northpole-Pinball/santa/) |
+| | **North Pole Pinball**: ring the bells, unwrap the bonuses and give Santa a little surprise | [▶ Play](https://sparks72.github.io/Northpole-Pinball/) |
+
+---
+
+## Santa's Midnight Express
+
+![Santa's Midnight Express](santa/screenshot.jpg)
+
+**[▶ Play Santa's Midnight Express](https://sparks72.github.io/Northpole-Pinball/santa/)**
+
+Santa's sleigh crosses the full moon above a snowy village, under the northern lights. The pop bumpers are snowmen, the drop targets are presents and the bells really swing. Santa's workshop catches the ball, and fairy lights twinkle along the cabinet.
+
+### Controls
+
+| Key | What it does |
+|---|---|
+| **Space** | Both flippers |
+| **Left Shift** / **Right Shift** | Left flipper / right flippers |
+| **Left / right mouse button** | Left / right flippers (the left button pulls the plunger while the ball waits in the shooter lane) |
+| **Enter** (hold, then release) | Pull the plunger and launch: the longer you hold, the harder the shot |
+| **← → ↑** | Nudge the table: too much gives a warning, then TILT |
+| **C** | Change camera (Player, High, Top) |
+| **F** | Full screen |
+| **P** | Pause |
+| **Esc** | Menu |
+| **M** / **N** | Sound / music on or off |
+
+On a phone or tablet, tap the left or right half of the screen to flip, and use the Launch button.
+
+### How to score
+
+- **Skill shot:** launch into the blinking top lane for 20,000.
+- **N-O-E-L lanes:** light all four for 5,000. The flippers move the lit lanes. Complete N-O-E-L three times for an **extra ball**.
+- **Unwrap the presents:** knock down all three for 5,000.
+- **Ring the bells:** ring all three to raise the **bonus multiplier**, up to 10×.
+- **Santa's Workshop** scoop: 2,500. The **spinner** and **snow carousel** add more.
+
+You get three balls per game. Your best score is kept in your browser.
+
+### Graphics and sound
+
+- Painted 4K playfield artwork with a lacquered finish, 3D models, a chrome ball that reflects the table, glowing lamps, falling snow and twinkling fairy lights.
+- Sound effects made for the game: flippers, bumpers, handbells, sleigh bells and the knocker. The music is *Jingle Bells* and *Deck the Halls*, both public domain.
+- The game is made for a computer with a graphics card. It is about 26 MB. Choose a quality level (Ultra, High, Medium or Low) in the menu. If your computer can't keep up, the game lowers the resolution a little by itself.
+
+---
+
+## North Pole Pinball
 
 ![North Pole Pinball](screenshot.jpg)
 
-## How to play
+**[▶ Play North Pole Pinball](https://sparks72.github.io/Northpole-Pinball/)**
 
 | Key | What it does |
 |---|---|
 | **Space** | Both flippers |
 | **Enter** | Launch the ball |
-| **P** / **M** | Pause / sound on or off |
+| **P** | Pause (press P again or click the table to carry on) |
+| **M** | Sound on or off |
 | **R** | New game |
 
 On a phone or tablet, use the buttons on the screen.
@@ -21,11 +72,13 @@ On a phone or tablet, use the buttons on the screen.
 2. **Surprise Santa.** The reindeer rear up with every hit. A lit Santa pays a 5,000-point jackpot.
 3. **Let it snow!** The jackpot releases three balls and gives 20 seconds of double scoring.
 
-You get three balls per game. Your personal best is kept in your browser.
+You get three balls per game. Your personal best is kept in your browser. Without WebGL, the game switches to a flat 2D view.
+
+---
 
 ## About
 
-- One single HTML file. Nothing to install, and it works offline once saved. Without WebGL, it switches to a flat 2D view.
-- The 3D graphics use [Three.js](https://threejs.org) (MIT licence), which is included in the file.
+- Each game is one HTML file. Save it and it works offline.
+- The 3D graphics use [Three.js](https://threejs.org) (MIT licence), which is included in each file.
 
 Made by Paul Harrison, G4ADF / DJ0CU. More free browser tools: [sparks72.github.io](https://sparks72.github.io)
