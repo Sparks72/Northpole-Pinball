@@ -47,6 +47,8 @@ On a phone or tablet, tap the left or right half of the screen to flip, and use 
 
 - **Ball save:** for the first 12 seconds of each ball, Santa gives a drained ball back once. The red star between the flippers flashes while the save is on.
 - **Rudolph kickbacks:** both outlanes start every ball with a lit green arrow. A lit outlane fires the ball back up into play. Unwrapping the presents relights the left one, and ringing all three bells relights the right one.
+- **Catching the ball:** hold a flipper up and the ball comes to rest on it.
+- **Easy shot:** let go of a flipper that is holding the ball, and it flips again by itself a moment later, when the ball has rolled to the best spot. You can switch this off in the Menu.
 - **Mouse:** hold both buttons to hold both flippers up.
 
 You get three balls per game. Your best score is kept in your browser.
