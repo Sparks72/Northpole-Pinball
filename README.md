@@ -43,6 +43,12 @@ On a phone or tablet, tap the left or right half of the screen to flip, and use 
 - **Ring the bells:** ring all three to raise the **bonus multiplier**, up to 10×.
 - **Santa's Workshop** scoop: 2,500. The **spinner** and **snow carousel** add more.
 
+### Help for the player
+
+- **Ball save:** for the first 12 seconds of each ball, Santa gives a drained ball back once. The red star between the flippers flashes while the save is on.
+- **Rudolph kickbacks:** both outlanes start every ball with a lit green arrow. A lit outlane fires the ball back up into play. Unwrapping the presents relights the left one, and ringing all three bells relights the right one.
+- **Mouse:** hold both buttons to hold both flippers up.
+
 You get three balls per game. Your best score is kept in your browser.
 
 ### Graphics and sound
