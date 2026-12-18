@@ -41,6 +41,7 @@ On a phone or tablet, tap the left or right half of the screen to flip, and use 
 - **N-O-E-L lanes:** light all four for 5,000. The flippers move the lit lanes. Complete N-O-E-L three times for an **extra ball**.
 - **Unwrap the presents:** knock down all three for 5,000.
 - **Ring the bells:** ring all three to raise the **bonus multiplier**, up to 10×.
+- **Pop bumpers:** five classic lit bumpers at the top, 100 a hit.
 - **Santa's Workshop** scoop: 2,500. The **spinner** and **snow carousel** add more.
 
 ### Help for the player
